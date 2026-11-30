@@ -835,8 +835,15 @@ impl Root {
         let entries = std::fs::read_dir(format!("/proc/self/fd/{}", state.as_raw_fd()))?;
         let mut count = 0;
         for entry in entries {
-            let _ = entry?;
+            let name = entry?
+                .file_name()
+                .into_string()
+                .map_err(|_| anyhow::anyhow!("invalid state entry"))?;
             count += 1;
+            if name != id {
+                let file = beneath(&state, &name, libc::O_PATH, 0)?;
+                regular(&file.metadata()?)?;
+            }
         }
         let existed = beneath(&state, id, libc::O_PATH, 0).is_ok();
         ensure!(existed || count < 128, "resume state file limit");
@@ -862,30 +869,6 @@ impl Root {
             "configured password file conflicts with private resume inode"
         );
         Ok((state, file))
-    }
-    pub fn partial_capacity(&self, state: &File, id: &str, size: u64) -> Result<()> {
-        let mut total = size;
-        for entry in std::fs::read_dir(format!("/proc/self/fd/{}", state.as_raw_fd()))? {
-            let entry = entry?;
-            let name = entry
-                .file_name()
-                .into_string()
-                .map_err(|_| anyhow::anyhow!("invalid state entry"))?;
-            if name == id {
-                continue;
-            }
-            let f = beneath(state, &name, libc::O_PATH, 0)?;
-            let m = f.metadata()?;
-            regular(&m)?;
-            total = total
-                .checked_add(m.len())
-                .context("partial quota overflow")?;
-        }
-        ensure!(
-            total <= 16 * 1024 * 1024 * 1024,
-            "private partial quota exceeded (16 GiB)"
-        );
-        Ok(())
     }
     pub fn commit(
         &self,

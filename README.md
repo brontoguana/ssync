@@ -10,7 +10,7 @@ Already installed? Run `sudo ssync update`.
 
 Native, password-authenticated file synchronization with fixed 200,000-byte deltas. Rust executable; no Java, Python or shell runtime required. Files and directories only: no script hooks or remote execution.
 
-Version **4.1.7** adds the `large-transfer` qualifier for directory trees that exceed the default limits. Transfers within the default limits remain compatible with 4.1.4–4.1.6. Restart listeners after updating.
+Version **4.1.8** removes the 16 GiB per-file and staging limits for transfers and backups. Upgrade both peers for files over 16 GiB, and restart existing listeners after updating. Transfers within the older peers' limits remain compatible with 4.1.4–4.1.7.
 
 Version **4.1.5** keeps one-shot listeners waiting after rejected handshakes, separates pending authentication from active transfer capacity, and stops receives before a write would exceed 99% of reported usable filesystem capacity. The cutoff is best effort across concurrent writers.
 
@@ -136,17 +136,17 @@ The server stays running; the client performs one cycle and exits without prompt
 
 Ordinary and backup transfers require **4.1.4+ on both endpoints** for permission preservation; restart listeners after upgrading. Backup mode accepts uploads only: no network restoration, remote execution, Restic integration or at-rest encryption. Retrieve files with normal administrator server access. Blank/comment lines are ignored, `=` splits at its first occurrence, and IPv6 servers use `@[address][:port]`. Configuration limits are 32 servers and 32 sources/bays. Passwords must be unique within each file; server bay directories must not overlap.
 
-Default backup limits include **16 GiB per file, 10,000 manifest entries per source, and 16 GiB of private partial state per bay**. `large-transfer` lifts the directory and manifest limits. Oversized backups fail clearly rather than silently omitting files.
+Backups allow 10,000 manifest entries per source by default. `large-transfer` lifts the directory and manifest limits. File sizes are limited by the destination filesystem and available space. The receiver checks filesystem headroom before writing and allows up to 128 private resume files per bay.
 
 Fixed 200,000-byte comparisons, bounded pipelining, verified resume and final content verification are reused. Each destination currently scans/hashes independently, reading unchanged contents for integrity; persistent indexing and sharing scans between destinations are future optimizations. `.ssync-state` is reserved for private resume files, which are excluded from transfers; 4.1.1 hardening makes incompatible entries with that name fail clearly. See [backup command contract](docs/CONTRACT.md#backup-commands-41).
 
 ## Installation and updates
 
-Download the platform binary and `checksums.txt` from [SSync 4.1.3](https://github.com/brontoguana/ssync/releases/tag/v4.1.3). Check its SHA-256 before executing it. The public download, native install, up-to-date check and uninstall have been tested in the isolated Podman lab.
+Download the platform binary and `checksums.txt` from the [latest SSync release](https://github.com/brontoguana/ssync/releases/latest). Check its SHA-256 before executing it. The public download, native install, up-to-date check and uninstall have been tested in the isolated Podman lab.
 
 ```bash
-curl -fLO https://github.com/brontoguana/ssync/releases/download/v4.1.3/ssync_linux_amd64
-curl -fLO https://github.com/brontoguana/ssync/releases/download/v4.1.3/checksums.txt
+curl -fLO https://github.com/brontoguana/ssync/releases/latest/download/ssync_linux_amd64
+curl -fLO https://github.com/brontoguana/ssync/releases/latest/download/checksums.txt
 sha256sum --ignore-missing --check checksums.txt
 chmod +x ./ssync_linux_amd64
 sudo ./ssync_linux_amd64 install

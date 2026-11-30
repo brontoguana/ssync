@@ -36,9 +36,10 @@
 - `tests/podman/lifecycle.py` — continuous/concurrent operations, mutation, races, disk-full and cancellation.
 - `tests/podman/inputs.py` — PTY/password inputs, exact command pairs, config concurrency, throttling and IPv6.
 - `tests/podman/oversized.py` — independent sender/receiver manifest limits, saved-command opt-in, verification, mirroring and oversized backups.
-- `tests/podman/advanced.py` — many/deep/control-named files, link targets, rotation, quotas, insertion and killed/tampered resume.
+- `tests/podman/advanced.py` — many/deep/control-named files, link targets, rotation, private resume-state limits, insertion and killed/tampered resume.
 - `tests/podman/management.py` — disposable release-server fixture and atomic native management failure tests.
 - `tests/podman/large.py` — bounded multi-GiB profile, high-offset deltas and root-owned default installation.
+- `tests/large_file_backup.py` — disk-backed backup over 16 GiB, interrupted resume, full checksum verification and ordinary-transfer comparison.
 - `examples/adversary.rs` — test-only authenticated malicious peer; source is included but no helper executable is distributed.
 - `scripts/notices.py` / `THIRD_PARTY_NOTICES.txt` / `LICENSE` — public dependency provenance/notices embedded in the binary and distributed with archives.
 - `CHANGELOG.md` — tracked changes.

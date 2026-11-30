@@ -47,7 +47,7 @@ else:os.link(outside,p/'big.bin')
     r=app.command(B,['hash','/proc']);assert r['code']!=0 and 'unsupported' in r['err'],r
     app.record('mount boundary and virtual filesystem rejection')
     # A private partial cannot be changed into a symlink/hardlink through an authenticated peer.
-    # State file quota and prospective byte quota are tested with container-local sparse files.
+    # The resume-file count stays bounded, but sparse retained state may exceed 16 GiB.
     quota=f'{BASE}/quota';sec.mkdir(B,quota)
     app.execute(B,'''import pathlib,sys
 p=pathlib.Path(sys.argv[1])/'.ssync-state';p.mkdir(mode=0o700)
@@ -55,13 +55,15 @@ for i in range(128):
  f=p/f'{i:064x}';f.write_bytes(b'');f.chmod(0o600)
 ''',quota)
     job=sec.server(quota,quals=['merge']);r=sec.put(source);assert r['code']!=0 and app.wait(job)['code']!=0;app.record('128-file private resume-state limit')
-    bytequota=f'{BASE}/byte-quota';sec.mkdir(B,bytequota)
+    large_state=f'{BASE}/large-state';sec.mkdir(B,large_state)
     app.execute(B,'''import pathlib,sys
 p=pathlib.Path(sys.argv[1])/'.ssync-state';p.mkdir(mode=0o700)
 f=p/('f'*64);f.touch(mode=0o600)
 with f.open('r+b') as out:out.truncate(16*1024*1024*1024)
-''',bytequota)
-    job=sec.server(bytequota,quals=['merge']);r=sec.put(source);assert r['code']!=0 and app.wait(job)['code']!=0;app.record('16GiB prospective private-state quota')
+''',large_state)
+    job=sec.server(large_state,quals=['merge']);app.stats(sec.put(source));assert app.wait(job)['code']==0
+    assert app.snapshot(A,source)['big.bin'][:3]==app.snapshot(B,large_state)['big.bin'][:3]
+    app.record('transfer succeeds with 16 GiB of sparse private state already present')
     # Frame role reflection is rejected before roots are touched.
     job=sec.server(dest);snapshot=app.snapshot(B,dest);sec.proxy('role');r=sec.put(source,port=40402);assert r['code']!=0;sec.rejected_handshake(job);sec.unchanged(snapshot,dest);app.stats(sec.put(source));assert app.wait(job)['code']==0;app.record('role reflection rejects unauthenticated session, then valid transfer succeeds')
     # Source insertion correctness; fixed blocks may retransmit nearly all shifted content.

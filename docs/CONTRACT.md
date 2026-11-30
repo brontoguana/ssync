@@ -19,6 +19,10 @@ and the 8 MiB cumulative manifest path-byte limit. Set it independently on both 
 for an oversized transfer. It applies to source scans, receiving, mirror cleanup, and
 transfer verification. Each peer chooses its own limits without wire negotiation.
 
+SSync 4.1.8 removes the 16 GiB per-file and private staging byte limits in both
+ordinary transfers and backups. Both peers need 4.1.8 or later for files over
+16 GiB. Destination filesystem limits and the receiver's disk headroom check apply.
+
 Source link extension (unreleased): `X` symlinks become `X.ssynclink` with `type: softlink`, JSON-quoted `path` and manual recreation instructions. Non-UTF-8 targets use `path_hex`. No target is followed. Hard-linked regular files retain contents as independent files and get `type: hardlink` descriptions; partner paths are relative to the receiving transfer root, or `path: null` if other names are not selected. Descriptions default to mode0600 unless overridden. A bounded preflight rejects projected-name collisions before Begin. Source/link identity changes fail, filters protect originals and projected paths, `.ssync` remains protected, and dry runs write nothing. Descriptions use ordinary verified file messages and participate in scoped mirror cleanup. Destination links and special files remain rejected; no actual links are created. See README for examples.
 
 Local diagnostics: `version`/`--version`, `hash directory`, `deep file` (200,000-byte BLAKE3 hashes), `scan file` (byte count), file-only argument (inspection), `?` interactive guidance, no args/`--help` usage. The unreleased help adds `--help <topic>` / `help <topic>` for permissions, links, mirroring, passwords, config, backup and compatibility. Hashes intentionally differ from legacy Java MD5/long formatting. Terminal controls in filenames are escaped.

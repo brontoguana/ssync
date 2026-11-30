@@ -19,7 +19,6 @@ use std::{
     },
 };
 pub const BLOCK: usize = 200_000;
-const MAX_FILE: u64 = 16 * 1024 * 1024 * 1024;
 
 #[derive(Serialize, Deserialize, Debug)]
 #[serde(tag = "type", deny_unknown_fields)]
@@ -149,6 +148,7 @@ enum FailureReason {
     NoSpace,
     QuotaExceeded,
     UnsafePath,
+    // Older peers still send this failure reason.
     FileTooLarge,
     Integrity,
     ListenerBusy,
@@ -758,18 +758,6 @@ fn send_entry(
             "source {:?} is not a regular file",
             root.path.join(source)
         );
-        if meta.len() > MAX_FILE {
-            return Err(FailureReason::FileTooLarge)
-                .with_context(|| {
-                    format!(
-                        "source file {:?} is {} bytes",
-                        root.path.join(source),
-                        meta.len()
-                    )
-                })
-                .context(Operation::ReadSource)
-                .with_context(entry);
-        }
         let (mut file, hash) = (|| -> Result<_> {
             let mut file = root.read_source(source)?;
             ensure!(
@@ -1156,7 +1144,6 @@ fn receive(
                     path_bytes += path.len();
                     ensure!(path_bytes <= limits.path_bytes, "manifest path-byte limit");
                     check_hash(&hash)?;
-                    ensure!(size <= MAX_FILE, FailureReason::FileTooLarge);
                     receive_file(
                         &root,
                         &path,
@@ -1384,10 +1371,6 @@ fn receive_file(
                 .context(Operation::PreparePartial)?,
         )
     };
-    if let Some((state, _)) = &stage {
-        root.partial_capacity(state, &id, size)
-            .context(Operation::PreparePartial)?;
-    }
     c.send(&Message::Need { skip: false })?;
     let mut final_hash = blake3::Hasher::new();
     if size > 0 {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.1.8 — 2026-11-30
+
+- Remove the 16 GiB per-file limit and the 16 GiB staging quota from ordinary transfers and backups. Keep the receiver's filesystem headroom check and private resume-file count limit. The wire format is unchanged. Upgrade both peers for files over 16 GiB.
+
 ## 4.1.7 — 2026-11-25
 
 - Publish the tested Linux x86_64 executable. Verify all six public downloads, the README installer and a real 4.1.6-to-4.1.7 upgrade in the disposable lab.
