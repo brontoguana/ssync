@@ -2,8 +2,10 @@
 
 ## 4.1.8 — 2026-11-30
 
+- Publish the tested Linux x86_64 executable. Verify all six public downloads, the installer and a 4.1.7-to-4.1.8 upgrade in the disposable lab.
 - Remove the 16 GiB per-file limit and the 16 GiB staging quota from ordinary transfers and backups. Keep the receiver's filesystem headroom check and private resume-file count limit. The wire format is unchanged. Upgrade both peers for files over 16 GiB.
 - Reject announced sizes outside Linux's signed 64-bit file offset range before staging.
+- Verify interrupted backup and resume of a 17,180,917,787-byte file, matching source and destination SHA-256, and ordinary and backup interoperability with 4.1.4–4.1.7 within the older versions' limits.
 
 ## 4.1.7 — 2026-11-25
 

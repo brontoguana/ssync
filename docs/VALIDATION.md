@@ -1,6 +1,6 @@
 # SSync validation and delivery history
 
-Current release: **4.1.7**. See [the oversized transfer release gate](#417-oversized-transfer-release-gate--2026-11-25).
+Current release **4.1.8**. See [the large-file backup release gate](#418-large-file-backup-release-gate--2026-11-30).
 
 **SSync 4.0.0 is published and the public delivery smoke passes.** The public repository is [brontoguana/ssync](https://github.com/brontoguana/ssync), with [release v4.0.0](https://github.com/brontoguana/ssync/releases/tag/v4.0.0) pointing to source commit `decf099c73ee1df6424f35b87e7ca767853b1236`. On 2026-10-13, all six downloaded release assets matched the prepared files and SHA-256 manifest. `tests/podman/public_smoke.py --tag v4.0.0` downloaded and verified the public binary, installed it in the existing isolated peer, queried the real public updater (current/available 4.0.0, release details and explicit up-to-date result), and uninstalled it. No host files were mounted; the temporary egress network was removed. Raw evidence is in ignored `target/public-smoke.json` and `target/public-smoke-run.log`.
 
@@ -331,3 +331,35 @@ The disposable rootless peer passed the public README bootstrap, a native
 4.1.6-to-4.1.7 upgrade, already-current reporting and uninstall. The temporary
 egress network was removed. Raw results and receipts are in ignored
 `target/release-417/`.
+
+## 4.1.8 large-file backup release gate — 2026-11-30
+
+The production Linux x86_64 musl build backed up a 17,180,917,787-byte file over
+loopback on Btrfs. Interrupting the first attempt preserved the previous file.
+The retry reused 400,000 staged bytes and matched the source SHA-256. An
+ordinary transfer then recognised the same file as identical and sent zero
+file content. The advanced suite also copied files with 16 GiB of sparse
+retained state already present. The private resume-file count and receiver
+headroom checks passed. Both ordinary and backup receivers refused an announced
+size outside the Linux file offset range before staging.
+
+Rust 1.88 passed 40 native and parser tests with two optional strace probes
+ignored. Formatting and warnings-denied Clippy passed. The lab passed 114
+recorded container checks across backup, advanced, ordinary, protocol and
+interoperability suites, plus the dedicated receiver-limits suite. The 24
+mixed-version checks covered uploads, downloads and backups with 4.1.4 through
+4.1.7. Additional loopback checks confirmed that a 4.1.7 sender or receiver still
+refuses a file above its own cap and that both peers report the reason.
+
+### 4.1.8 public delivery
+
+[SSync v4.1.8](https://github.com/brontoguana/ssync/releases/tag/v4.1.8) points
+to source commit `12d14470fac4af6a50e4606db603807caf39f0ea`. All six anonymous
+downloads matched the prepared files. The binary archive contains the exact
+tested executable with SHA-256
+`0511e45b012109a884162bc48fd15d099d71e69a3e1a9c21bbe47b3adb962865`.
+The latest-release download aliases matched the tagged downloads. An isolated
+rootless Podman peer passed the README installer, a native 4.1.7-to-4.1.8
+upgrade, already-current reporting and uninstall. The temporary egress network
+was removed and the lab peers returned to their stopped state. Raw results and
+receipts are in ignored `target/release-418/`.
