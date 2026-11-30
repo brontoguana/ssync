@@ -1144,6 +1144,10 @@ fn receive(
                     path_bytes += path.len();
                     ensure!(path_bytes <= limits.path_bytes, "manifest path-byte limit");
                     check_hash(&hash)?;
+                    ensure!(
+                        i64::try_from(size).is_ok(),
+                        "file size exceeds the Linux file offset range"
+                    );
                     receive_file(
                         &root,
                         &path,
